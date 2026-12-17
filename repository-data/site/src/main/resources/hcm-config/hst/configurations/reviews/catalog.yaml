@@ -1,0 +1,6 @@
+definitions:
+  config:
+    /hst:hst/hst:configurations/reviews/hst:catalog:
+      jcr:primaryType: hst:catalog
+      /reviews-catalog:
+        jcr:primaryType: hst:containeritempackage

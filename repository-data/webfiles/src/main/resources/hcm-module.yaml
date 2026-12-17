@@ -1,0 +1,5 @@
+group: 
+  name: reviews
+project: reviews
+module:
+  name: reviews-repository-data-webfiles

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<project>
+  <projectNamespace>reviews</projectNamespace>
+  <confirmParams>false</confirmParams>
+  <selectedProjectPackage>nl.learning.reviews</selectedProjectPackage>
+  <selectedBeansPackage>nl.learning.reviews.beans</selectedBeansPackage>
+  <selectedComponentsPackage>nl.learning.reviews.components</selectedComponentsPackage>
+  <selectedRestPackage>nl.learning.reviews.rest</selectedRestPackage>
+  <hstRoot>/hst:reviews</hstRoot>
+  <webfileBundleName>site</webfileBundleName>
+  <setupDone>false</setupDone>
+  <useSamples>true</useSamples>
+  <extraTemplates>true</extraTemplates>
+</project>

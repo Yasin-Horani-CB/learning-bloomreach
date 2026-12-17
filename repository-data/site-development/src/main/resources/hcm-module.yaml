@@ -1,0 +1,6 @@
+site: reviews
+group: reviews
+project: reviews
+module:
+  name: reviews-repository-data-site-development
+  after: reviews-repository-data-site

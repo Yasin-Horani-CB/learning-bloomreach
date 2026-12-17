@@ -1,0 +1,5 @@
+definitions:
+  namespace:
+    reviews:
+      uri: http://www.reviews.com/reviews/nt/1.0
+      cnd: namespaces/reviews.cnd

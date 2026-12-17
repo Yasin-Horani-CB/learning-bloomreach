@@ -1,0 +1,6 @@
+group: 
+  name: reviews
+  after: hippo-cms
+project: reviews
+module:
+  name: reviews-repository-data-site
