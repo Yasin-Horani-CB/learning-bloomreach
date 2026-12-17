@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bloomreach (brXM) – Study Summary, Part 1</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d1d1f; }
+  h1 { font-size: 22pt; margin: 0 0 4px; color: #0b3d91; }
+  .sub { color: #555; margin-bottom: 18px; }
+  h2 { font-size: 14pt; color: #0b3d91; border-bottom: 2px solid #0b3d91; padding-bottom: 3px; margin-top: 22px; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; page-break-inside: avoid; }
+  th, td { border: 1px solid #c8ccd4; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #eef2fa; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f2f3f5; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 9.3pt; background: #f2f3f5; border-left: 3px solid #0b3d91; padding: 7px 10px; white-space: pre-wrap; page-break-inside: avoid; }
+  .box { border: 1px solid #c8ccd4; border-radius: 6px; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .key { background: #fff8e1; border-color: #f0c040; }
+  .warn { background: #fdecea; border-color: #e57373; }
+  .tip { background: #e8f5e9; border-color: #81c784; }
+  .pb { page-break-before: always; }
+  ol li, ul li { margin-bottom: 3px; }
+  .ans { color: #2e6b30; }
+  .small { font-size: 9pt; color: #555; }
+</style>
+</head>
+<body>
+
+<h1>Bloomreach (brXM) – Study Summary</h1>
+<div class="sub">Part 1: the big picture, Stage 1 (create, build, run) and the theory of Stage 2 &nbsp;·&nbsp; For a Java / Spring Boot developer</div>
+
+<div class="box key">
+<b>The one-sentence summary:</b> brXM is a Java CMS made of three web apps (CMS, site, repository). We generated a ready-made brXM project, built it into <code>.war</code> files, and started them together in one Tomcat with Maven Cargo.
+</div>
+
+<h2>1. What is Bloomreach / brXM?</h2>
+<ul>
+  <li><b>brXM</b> = <i>Bloomreach Experience Manager</i>. It used to be called <b>Hippo CMS</b>. That is why packages are named <code>org.onehippo</code> and the work project is called <code>cb-hippo-website</code>.</li>
+  <li>The docs now live at <b>docs.content.bloomreach.com</b> (the product is now branded "Bloomreach Content"). The old <code>xmdocumentation.bloomreach.com</code> redirects there.</li>
+  <li>A <b>CMS</b> (Content Management System) lets editors write, preview and publish content without a developer.</li>
+</ul>
+
+<h2>2. The three parts of brXM (the newspaper picture)</h2>
+<table>
+  <tr><th>Newspaper</th><th>brXM</th><th>Technically</th><th>URL (local)</th></tr>
+  <tr><td>Newsroom: journalists write</td><td><b>CMS</b></td><td>Web app for editors (<code>cms.war</code>)</td><td>localhost:8080/cms</td></tr>
+  <tr><td>Archive: every article is stored</td><td><b>Repository</b></td><td>A tree of nodes (JCR / Jackrabbit). Files locally, a database in production.</td><td>localhost:8080/cms/console</td></tr>
+  <tr><td>Printing press: makes the newspaper</td><td><b>Site / HST</b></td><td>Delivery web app for visitors (<code>site.war</code>)</td><td>localhost:8080/site</td></tr>
+</table>
+<p><b>Flow:</b> editor writes in the CMS &rarr; content is saved in the repository &rarr; a visitor opens a URL &rarr; the site reads the content from the repository and renders HTML.</p>
+<p>There is also a fourth, developer-only app: <b>Essentials</b> (<code>essentials.war</code>, localhost:8080/essentials), a toolbox for adding features.</p>
+
+<h2>3. The big difference from Spring Boot</h2>
+<p>In Spring Boot almost everything is <b>Java code</b>. In brXM, a large part of the application is <b>configuration stored in the repository</b>:</p>
+<table>
+  <tr><th>Question</th><th>Spring Boot</th><th>brXM</th></tr>
+  <tr><td>Which URL shows which page?</td><td><code>@GetMapping</code> in Java</td><td>Configuration: the <b>sitemap</b></td></tr>
+  <tr><td>Which blocks are on a page?</td><td>Template code</td><td>Configuration: <b>pages and components</b></td></tr>
+  <tr><td>Which fields does an article have?</td><td><code>@Entity</code> class</td><td>Configuration: the <b>document type</b></td></tr>
+  <tr><td>Business logic</td><td>Java</td><td>Java (HST components, beans)</td></tr>
+</table>
+<div class="box tip">Always ask yourself: <b>"Is this in Java, or in configuration?"</b> In brXM the answer is often configuration. Configuration is written as YAML in <code>repository-data</code> and loaded into the repository on startup.</div>
+
+<h3>Platform vs. project</h3>
+<ul>
+  <li><b>Platform</b>: what Bloomreach ships (CMS, repository engine, HST). You don't change it.</li>
+  <li><b>Project</b>: what <i>you</i> build on top of it. <code>cb-hippo-website</code> and our <code>reviews</code> project are projects.</li>
+</ul>
+
+<h2>4. Stage 1: the commands we ran</h2>
+<table>
+  <tr><th>#</th><th>Command</th><th>What it did</th><th>Spring Boot equivalent</th></tr>
+  <tr><td>1</td><td><code>New-Item ... C:\dev\brxm-learning</code></td><td>Made an empty folder (no spaces, not in OneDrive)</td><td>–</td></tr>
+  <tr><td>2</td><td><code>mvn archetype:generate ...</code></td><td>Downloaded a template project and created the folder <code>reviews</code> with ready-made code</td><td>start.spring.io</td></tr>
+  <tr><td>3</td><td><code>mvn clean verify</code></td><td>Compiled everything and built 3 web apps: <code>cms.war</code>, <code>site.war</code>, <code>essentials.war</code></td><td><code>mvn package</code></td></tr>
+  <tr><td>4</td><td><code>mvn "-Pcargo.run" "-Drepo.path=./storage"</code></td><td>Started a Tomcat with all 3 apps and created the repository in <code>reviews\storage</code></td><td><code>mvn spring-boot:run</code></td></tr>
+</table>
+
+<h3>The full commands (PowerShell)</h3>
+<pre>mvn archetype:generate -B "-DarchetypeRepository=https://maven.bloomreach.com/repository/maven2/" "-DarchetypeGroupId=org.onehippo.cms7" "-DarchetypeArtifactId=hippo-project-archetype" "-DarchetypeVersion=16.1.1" "-DgroupId=nl.learning" "-DartifactId=reviews" "-Dversion=0.1.0-SNAPSHOT" "-Dpackage=nl.learning.reviews" "-DprojectName=Reviews"
+
+cd C:\dev\brxm-learning\reviews
+mvn clean verify
+mvn "-Pcargo.run" "-Drepo.path=./storage"</pre>
+
+<h3>What the archetype values mean</h3>
+<table>
+  <tr><th>Value</th><th>Meaning</th></tr>
+  <tr><td><code>archetypeVersion=16.1.1</code></td><td>The brXM version. 16.x needs Java 17 (17.x needs Java 21). 16.1.1 is the newest 16.x in the free public repository.</td></tr>
+  <tr><td><code>groupId</code> / <code>artifactId</code></td><td>The Maven name of the project. The artifactId also becomes the folder name (<code>reviews</code>).</td></tr>
+  <tr><td><code>package</code></td><td>The Java package for your own classes.</td></tr>
+  <tr><td><code>-B</code></td><td>Batch mode: don't ask questions, use the given values.</td></tr>
+</table>
+
+<h3>What the run command means</h3>
+<ul>
+  <li><code>-P</code> activates a Maven <b>profile</b> (an optional block in <code>pom.xml</code>). Profile <code>cargo.run</code> starts <b>Cargo</b>, a plugin that downloads Tomcat, deploys the 3 WARs into it and starts it. (Spring Boot has an embedded Tomcat; here it is one Tomcat with three apps.)</li>
+  <li><code>-Drepo.path=./storage</code> stores the repository in <code>reviews\storage</code>, so <code>mvn clean</code> does not delete your content.</li>
+  <li>Logins: <b>admin / admin</b> (also editor/editor, author/author). Logs: <code>target/tomcat9x/logs/cms.log</code> and <code>site.log</code>.</li>
+  <li><code>/site</code> may show an empty page or 404 at first. That is normal until there is content.</li>
+</ul>
+
+<h2 class="pb">5. The project structure (modules)</h2>
+<table>
+  <tr><th>Module</th><th>What it contains</th></tr>
+  <tr><td><code>reviews</code> (root <code>pom.xml</code>)</td><td>Parent: versions, repositories, profiles. <code>&lt;dependencyManagement&gt;</code> works like a Spring Boot BOM.</td></tr>
+  <tr><td><code>cms</code> + <code>cms-dependencies</code></td><td>Builds <code>cms.war</code>, the editors' app</td></tr>
+  <tr><td><code>site/components</code></td><td><b>Your Java code</b>: HST components and content beans</td></tr>
+  <tr><td><code>site/webapp</code></td><td>Builds <code>site.war</code> and packages your components</td></tr>
+  <tr><td><code>repository-data/application</code></td><td>Configuration for <b>every</b> environment (document types, CMS configuration)</td></tr>
+  <tr><td><code>repository-data/development</code></td><td>Configuration for <b>your laptop only</b> (e.g. test users admin/admin). Never reaches production.</td></tr>
+  <tr><td><code>repository-data/site</code></td><td>Site configuration: sitemap, pages, components (<code>/hst:hst</code>)</td></tr>
+  <tr><td><code>repository-data/site-development</code></td><td>Sample content for local development</td></tr>
+  <tr><td><code>repository-data/webfiles</code></td><td>Templates (FreeMarker), CSS, JS, stored <i>in the repository</i></td></tr>
+  <tr><td><code>essentials</code></td><td>Builds <code>essentials.war</code>, the developer tool</td></tr>
+  <tr><td><code>conf</code></td><td>Tomcat settings for running locally (used by Cargo)</td></tr>
+  <tr><td><code>target</code></td><td>Build output. Generated, never edited by hand.</td></tr>
+</table>
+<div class="box key"><b>Remember:</b> Java code goes in <code>site</code>. Configuration goes in <code>repository-data</code>. <i>application</i> vs. <i>development</i> is like <code>application.yml</code> vs. <code>application-dev.yml</code>.</div>
+
+<h3>The <code>storage</code> folder: the repository on your disk</h3>
+<table>
+  <tr><th>Inside <code>storage</code></th><th>What it is</th></tr>
+  <tr><td><code>repository/workspaces</code></td><td>All content and configuration nodes: the tree you see in the console</td></tr>
+  <tr><td><code>repository/nodetypes</code></td><td>Node type definitions (document types end up here too)</td></tr>
+  <tr><td><code>repository/namespaces</code></td><td>Registered prefixes like <code>hippo:</code>, <code>hst:</code>, <code>reviews:</code></td></tr>
+  <tr><td><code>repository/version</code></td><td>Version history of documents</td></tr>
+  <tr><td><code>datastore</code></td><td>Large binary files (images, PDFs)</td></tr>
+  <tr><td><code>.lock</code></td><td>The repository is in use (the app is running)</td></tr>
+</table>
+<div class="box warn"><b>Never edit files in <code>storage</code> by hand.</b> Change the repository only through the CMS, the console, or YAML. To start fresh: stop the app and delete the whole <code>storage</code> folder; it is rebuilt from the YAML on the next start. Locally the repository is files; in production it is a database.</div>
+
+<h3>Three top-level nodes to know (in the console)</h3>
+<table>
+  <tr><th>Node</th><th>What it holds</th></tr>
+  <tr><td><code>/content</code></td><td>The content: documents, images, assets</td></tr>
+  <tr><td><code>/hippo:namespaces</code></td><td>The document types (the "entity definitions")</td></tr>
+  <tr><td><code>/hst:hst</code></td><td>The site configuration: hosts, sitemap (URLs), pages, components</td></tr>
+</table>
+
+<h2>6. Lessons from the errors we hit</h2>
+<table>
+  <tr><th>Error</th><th>Cause</th><th>Lesson</th></tr>
+  <tr><td><code>there is no POM in this directory</code></td><td><code>mvn</code> was run in <code>brxm-learning</code> instead of <code>brxm-learning\reviews</code></td><td>Maven looks for <code>pom.xml</code> in the current folder. The archetype creates a <b>new</b> folder named after the artifactId.</td></tr>
+  <tr><td><code>profile "cargo" could not be activated</code> + <code>Unknown lifecycle phase ".run"</code></td><td>PowerShell split <code>-Pcargo.run</code> at the dot</td><td>In PowerShell, <b>quote every Maven argument with a dot</b>: <code>"-Pcargo.run"</code>, <code>"-Dx.y=z"</code></td></tr>
+  <tr><td>Warning: <code>expected START_TAG or END_TAG not TEXT ... settings.xml</code></td><td>4 invisible zero-width spaces in <code>~/.m2/settings.xml</code> (probably copied from a web page)</td><td>When Maven can't parse <code>settings.xml</code>, it ignores it. Still to fix.</td></tr>
+  <tr><td>(avoided) building in OneDrive</td><td>The path has spaces, and OneDrive syncs thousands of runtime files</td><td>Code in <code>C:\dev\...</code>; notes in OneDrive</td></tr>
+</table>
+
+<h3>Git: commit vs. push</h3>
+<table>
+  <tr><th>Command</th><th>What it does</th><th>Leaves your laptop?</th></tr>
+  <tr><td><code>git init</code> + <code>git commit</code></td><td>A local snapshot in the hidden <code>.git</code> folder</td><td>No</td></tr>
+  <tr><td><code>git push</code></td><td>Uploads commits to a server</td><td>Yes</td></tr>
+</table>
+<p class="small">Optional for learning: a local commit after each stage lets <code>git diff</code> show which files brXM changed. <code>.gitignore</code> already excludes <code>storage/</code> and <code>target/</code>.</p>
+
+<h2 class="pb">7. Stage 2 theory (not done yet): document types and workflow</h2>
+<h3>Document type = entity</h3>
+<table>
+  <tr><th>Spring Boot</th><th>brXM</th></tr>
+  <tr><td><code>@Entity class Product</code></td><td>Document type <code>reviews:product</code>, built in the CMS, no Java needed</td></tr>
+  <tr><td>A field <code>String name</code></td><td>A field "name" of type String</td></tr>
+  <tr><td>One row in a table</td><td>One <b>document</b> (a node in the repository)</td></tr>
+  <tr><td>Database tables</td><td>The repository: a tree of <b>nodes</b> with <b>properties</b></td></tr>
+</table>
+
+<h3>One document, several variants</h3>
+<pre>/content/documents/reviews/products/
+    philips-airfryer          &lt;- handle (the document itself)
+       philips-airfryer       &lt;- variant: draft
+       philips-airfryer       &lt;- variant: unpublished (preview)
+       philips-airfryer       &lt;- variant: published (live)
+            reviews:name  = "Philips Airfryer XL"
+            reviews:score = 8.2</pre>
+<ul>
+  <li><b>draft</b>: being edited right now</li>
+  <li><b>unpublished</b>: saved, visible only in preview</li>
+  <li><b>published</b>: what visitors see. <b>Publish</b> copies unpublished to published.</li>
+</ul>
+<div class="box tip">"I changed it but I don't see it on the site" &rarr; almost always: <b>not published yet</b>.</div>
+<p><b>Auto-export:</b> when you create or change a document type in the CMS, brXM writes it to YAML in <code>repository-data/application</code>. That is how configuration made with the mouse ends up in code and reaches other environments.</p>
+
+<h3>Stage 2 steps (to do)</h3>
+<ol>
+  <li>CMS &rarr; Content &rarr; dropdown <b>Content types</b> &rarr; folder <code>reviews</code> &rarr; New document type <code>product</code></li>
+  <li>Fields: Name (String), Brand (String), Score (Decimal number), Review (Rich text). Then <b>Done</b> and <b>Commit</b>.</li>
+  <li>Dropdown <b>Documents</b> &rarr; folder <code>products</code> &rarr; new product &rarr; Save &rarr; Publish</li>
+  <li>Console: find <code>/hippo:namespaces/reviews/product</code> and your document with its variants (<code>hippo:availability</code>)</li>
+  <li>Find the new YAML under <code>repository-data/application</code></li>
+</ol>
+
+<h2>8. The roadmap: the "Reviews" learning project</h2>
+<table>
+  <tr><th>Stage</th><th>What you build</th><th>What you learn</th></tr>
+  <tr><td><b>1 &#10003;</b></td><td>Generate, build and run</td><td>Modules, 3 web apps, Maven/Cargo</td></tr>
+  <tr><td>2</td><td><code>Product</code> document type</td><td>Repository, nodes, variants, workflow</td></tr>
+  <tr><td>3</td><td>Product detail page</td><td><b>The core flow:</b> URL &rarr; sitemap &rarr; page &rarr; component &rarr; template</td></tr>
+  <tr><td>4</td><td>Product list with paging</td><td>Own Java component, <code>HstQuery</code>, content beans</td></tr>
+  <tr><td>5</td><td>Search and filter</td><td>Queries, facets, taxonomy</td></tr>
+  <tr><td>6</td><td>Editable "featured products" block</td><td>Component parameters, Experience Manager</td></tr>
+  <tr><td>7</td><td><code>ReviewService</code> Spring bean</td><td>Spring inside HST (components are not Spring beans)</td></tr>
+  <tr><td>8</td><td>REST endpoint <code>/api/products</code></td><td>JAX-RS in HST</td></tr>
+  <tr><td>9</td><td>Headless: the page as JSON</td><td>Page Model API</td></tr>
+  <tr><td>10</td><td>Tests, distribution, deploy</td><td>Testing and production setup</td></tr>
+</table>
+
+<h2 class="pb">9. Test yourself</h2>
+<p class="small">Cover the answers, answer out loud, then check.</p>
+<ol>
+  <li>What are the three parts of brXM, and what does each do?<br><span class="ans">CMS (editors write), repository (stores everything as nodes), site/HST (renders pages for visitors).</span></li>
+  <li>An editor clicks Publish. Which part do they use, and where is the article stored?<br><span class="ans">The CMS; the article is stored in the repository (published variant).</span></li>
+  <li>A visitor opens a URL. Which part makes the HTML?<br><span class="ans">The site (HST), which reads the content from the repository.</span></li>
+  <li>Where does a URL mapping live in brXM, Java or configuration?<br><span class="ans">Configuration: the sitemap under <code>/hst:hst</code>, written as YAML in <code>repository-data</code>.</span></li>
+  <li>Is <code>cb-hippo-website</code> the platform or a project?<br><span class="ans">A project.</span></li>
+  <li>What does <code>mvn archetype:generate</code> do? Its Spring Boot equivalent?<br><span class="ans">Creates a ready-made project skeleton; like start.spring.io.</span></li>
+  <li>Which three <code>.war</code> files does <code>mvn clean verify</code> produce?<br><span class="ans"><code>cms.war</code>, <code>site.war</code>, <code>essentials.war</code>.</span></li>
+  <li>What does <code>"-Pcargo.run"</code> do, and why the quotes?<br><span class="ans">Activates the cargo.run profile, which starts Tomcat with the 3 apps. Quotes stop PowerShell from splitting at the dot.</span></li>
+  <li>Why <code>-Drepo.path=./storage</code>?<br><span class="ans">So the repository is kept outside <code>target</code> and survives <code>mvn clean</code>.</span></li>
+  <li>Which module holds your Java components? Which holds the YAML configuration?<br><span class="ans"><code>site</code> (components); <code>repository-data</code> (configuration).</span></li>
+  <li>Difference between <code>repository-data/application</code> and <code>/development</code>?<br><span class="ans">application is loaded everywhere; development only on your laptop (never production).</span></li>
+  <li>What is in <code>/content</code>, <code>/hippo:namespaces</code> and <code>/hst:hst</code>?<br><span class="ans">Content; document type definitions; site configuration (URLs, pages, components).</span></li>
+  <li>How do you reset the local repository?<br><span class="ans">Stop the app, delete <code>storage</code>, start again.</span></li>
+  <li>Why does one document have several child nodes with the same name?<br><span class="ans">Workflow variants: draft, unpublished (preview), published (live).</span></li>
+  <li>An editor saves but does not publish. Does a visitor see the change?<br><span class="ans">No. Only the published variant is live.</span></li>
+  <li>How does a document type created with the mouse reach Git?<br><span class="ans">Auto-export writes it as YAML into <code>repository-data/application</code>.</span></li>
+</ol>
+
+<h2>10. Documentation to read</h2>
+<table>
+  <tr><th>Topic</th><th>Page (docs.content.bloomreach.com)</th></tr>
+  <tr><td>What brXM is</td><td>/getting-started/what-is-bloomreach-experience-manager</td></tr>
+  <tr><td>Platform vs. project</td><td>/about/platform-overview/platform-implementation-project-and-production-instance</td></tr>
+  <tr><td>Tutorial overview</td><td>/getting-started/your-first-project/get-started</td></tr>
+  <tr><td>Prerequisites</td><td>/getting-started/your-first-project/prerequisites</td></tr>
+  <tr><td>Create the project</td><td>/getting-started/your-first-project/creating-a-project</td></tr>
+  <tr><td>Build the project</td><td>/getting-started/your-first-project/building-a-project</td></tr>
+  <tr><td>Run the project</td><td>/getting-started/your-first-project/running-a-project</td></tr>
+  <tr><td>Add features (Essentials)</td><td>/getting-started/your-first-project/adding-features-to-a-project</td></tr>
+  <tr><td>Rebuild and restart</td><td>/getting-started/your-first-project/rebuilding---restarting-a-project</td></tr>
+  <tr><td>Document types and workflow</td><td>/content (top menu: Content)</td></tr>
+</table>
+<p class="small">Note: the newspaper picture, the Spring Boot comparisons and the PowerShell quoting tips are study aids, not text from the official docs.</p>
+
+</body>
+</html>
